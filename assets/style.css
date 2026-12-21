@@ -226,3 +226,11 @@ img{max-width:100%}
 .tg-photos figure{margin:0;border-radius:14px;overflow:hidden;background:#eee;line-height:0}
 .tg-photos img{width:100%;height:100%;object-fit:cover;aspect-ratio:3/2;display:block}
 @media (max-width:640px){.tg-photos{grid-template-columns:repeat(2,1fr);gap:8px}}
+
+/* مؤقت: صور الفيديو في صفحة الفيديوهات */
+.tg-poster{display:block;width:100%;max-width:340px;height:auto;margin:14px auto 6px;border-radius:16px}
+.tg-soon{margin:10px auto 4px;max-width:340px;text-align:center;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink2);font-size:13px}
+.tg-video{display:none!important}
+
+/* مؤقت: شرائط الصور مخفية حتى تُرفع ملفات الصور */
+.tg-photos{display:none!important}
