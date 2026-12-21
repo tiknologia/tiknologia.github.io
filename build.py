@@ -111,7 +111,8 @@ def photos(items):
         return ""
     out = ['<div class="tg-photos">']
     for src, alt in items:
-        out.append(f'<figure><img src="{src}" alt="{e(alt)}" loading="lazy" width="900" height="600"></figure>')
+        key = os.path.splitext(os.path.basename(src))[0]
+        out.append(f'<figure class="tg-ph-{key}" role="img" aria-label="{e(alt)}"></figure>')
     out.append("</div>")
     return "".join(out)
 
@@ -139,7 +140,7 @@ home = hero(
     eyebrow="موقع عربي · تقنية وأسعار ونصائح",
     compact=False,
 )
-home += photos([("assets/photos/chip.jpg", "شريحة إلكترونية مكبّرة تُظهر مسارات معدنية ملوّنة"), ("assets/photos/robot.jpg", "روبوت بشري الشكل في معرض تقني"), ("assets/photos/solar.jpg", "ألواح شمسية في مزرعة شمسية")])
+home += photos([("chip.jpg", "شريحة إلكترونية مكبّرة تُظهر مسارات معدنية ملوّنة"), ("robot.jpg", "روبوت بشري الشكل في معرض تقني"), ("solar.jpg", "ألواح شمسية في مزرعة شمسية")])
 home += frame("أقسام الموقع", "خمسة أبواب تغطي ما نحتاجه في العمل والحياة", rows([
     {"name": "أخبار التكنولوجيا", "detail": "أهم ما حدث هذا الأسبوع في العالم، مختصرًا ومعه اسم المصدر وتاريخ النشر.", "value": f'{len(d["news"])} خبرًا'},
     {"name": "الاختراعات", "detail": "اختراعات وأبحاث جديدة من جامعات وشركات، مشروحة بلغة بسيطة بعيدًا عن التعقيد.", "value": f'{len(d["inventions"])} اختراعات'},
@@ -174,7 +175,7 @@ PAGES["news.html"] = ("أخبار التكنولوجيا | تكنولوجيا ا
 # ---------------- inventions ----------------
 inv_body = hero("الاختراعات", "من 3 إلى 12 ديسمبر 2026",
                 "اختراعات وأبحاث جديدة من جامعات وشركات، مشروحة بلغة بسيطة ومصحوبة بمصدرها. الترتيب من الأحدث إلى الأقدم.")
-inv_body += photos([("assets/photos/solar.jpg", "ألواح شمسية في مزرعة شمسية"), ("assets/photos/fabric.jpg", "نسيج منسوج مقرّب")])
+inv_body += photos([("solar.jpg", "ألواح شمسية في مزرعة شمسية"), ("fabric.jpg", "نسيج منسوج مقرّب")])
 inv_body += frame("جديد هذا الأسبوع", f'{len(d["inventions"])} اختراعات وأبحاث', rows(d["inventions"]))
 inv_body += callout("ملاحظة", "الابتكار في مرحلة النموذج الأولي ليس منتجًا في السوق، ولا يعني توفّره للشراء.", "note")
 PAGES["inventions.html"] = ("الاختراعات | تكنولوجيا المعلومات",
@@ -225,7 +226,7 @@ TIP_SECTIONS = [
 ]
 tips_body = hero("نصائح تقنية", "من واقع العمل اليومي",
                  "حلول عملية للكمبيوتر والإنترنت والطباعة والهاتف. جرّب خطوة واحدة في كل مرة، حتى تعرف سبب المشكلة بدلًا من أن تخمّنها.")
-tips_body += photos([("assets/photos/laptop.jpg", "حاسوب محمول على مكتب"), ("assets/photos/security.jpg", "صفوف خوادم في مركز بيانات"), ("assets/photos/printer.jpg", "ماكينة تصوير في مكتب")])
+tips_body += photos([("laptop.jpg", "حاسوب محمول على مكتب"), ("security.jpg", "صفوف خوادم في مركز بيانات"), ("printer.jpg", "ماكينة تصوير في مكتب")])
 for label, heading, content, tail in TIP_SECTIONS:
     inner = ""
     if "steps" in content:
@@ -244,18 +245,22 @@ PAGES["tips.html"] = ("نصائح تقنية | تكنولوجيا المعلوم
 
 # ---------------- videos ----------------
 m = d["media"]["featured"]
+FB = m.get("fb", "https://www.facebook.com/reel/1174383092173213/")
+EMBED = "https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Freel%2F1174383092173213%2F&show_text=false&width=340"
 vid_body = hero("الفيديوهات", f'{len(d["videos"])} حلقات',
                 "شرح تقني قصير بالصوت والصورة، رأسي للهاتف، مدته 40 ثانية إلى دقيقة. كل حلقة تحل مشكلة واحدة من واقع العمل اليومي، والسكريبت مكتوب قبل التصوير لا بعده.")
 vid_body += photos([("assets/photos/laptop.jpg", "حاسوب محمول على مكتب"), ("assets/photos/phone.jpg", "هاتف ذكي في اليد")])
 vid_body += frame("الحلقة الجديدة", m["title"],
-                  f'<div class="tg-video"><video controls playsinline preload="metadata" poster="{m["poster"]}" width="{m["w"]}" height="{m["h"]}"><source src="{m["src"]}" type="video/mp4">متصفحك لا يدعم تشغيل الفيديو. <a href="{m["src"]}">تحميل الحلقة</a></video></div>'
+                  '<div style="text-align:center">'
+                  f'<iframe src="{EMBED}" width="340" height="604" title="حلقة حجب الإعلانات من جوه التطبيقات" '
+                  'style="border:none;overflow:hidden;border-radius:16px;display:block;margin:14px auto 6px;max-width:100%" '
+                  'scrolling="no" frameborder="0" allowfullscreen="true" '
+                  'allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"></iframe>'
+                  '</div>'
                   + f'<p class="tg-video-note">{e(m["line"])} · {e(m["len"])}</p>'
-                  + para("الحلقة تعمل داخل الصفحة مباشرة، بلا روابط خارجية ولا نوافذ أخرى. اضغط زر التشغيل في منتصف الإطار."))
+                  + f'<p class="tg-links" style="justify-content:center"><a class="tg-btn secondary" href="{FB}">شاهده على فيسبوك</a></p>'
+                  + para("الحلقة تُشغَّل داخل هذه الصفحة مباشرة. وإن كان متصفحك يمنع التضمين، الرابط تحتها يفتحها على فيسبوك."))
 vid_body += frame("الحلقات وحالتها", f'{len(d["videos"])} حلقات', rows(d["videos"]))
-pm = d["media"]["promo"]
-vid_body += frame("فيديو تعريفي", pm["title"],
-                  f'<div class="tg-video"><video controls playsinline preload="none" poster="{pm["poster"]}" width="{pm["w"]}" height="{pm["h"]}"><source src="{pm["src"]}" type="video/mp4">متصفحك لا يدعم تشغيل الفيديو. <a href="{pm["src"]}">تحميل الفيديو</a></video></div>'
-                  + f'<p class="tg-video-note">{e(pm["line"])}</p>')
 vid_body += frame("كيف تُصنع الحلقة", "خمس خطوات ثابتة", steps([
     "تُختار مشكلة واحدة يتكرر السؤال عنها في العمل اليومي: الإنترنت، الويندوز، الطباعة، الهاتف.",
     "يُكتب سكريبت 45 ثانية بالعامية المصرية، بثلاث خطوات لا أكثر، ويُراجع قبل التسجيل.",
@@ -307,6 +312,14 @@ for sub in ("assets", "videos"):
     s = os.path.join(ROOT, sub)
     if os.path.isdir(s):
         shutil.copytree(s, os.path.join(OUT, sub))
+for p in os.path.join(ROOT, "assets", "photos"):
+    pass
+for src_dir, exts in ((os.path.join(ROOT, "assets", "photos"), (".jpg", ".jpeg", ".png")),
+                      (os.path.join(ROOT, "videos"), (".mp4", ".webm"))):
+    if os.path.isdir(src_dir):
+        for fn in os.listdir(src_dir):
+            if fn.lower().endswith(exts):
+                shutil.copy2(os.path.join(src_dir, fn), os.path.join(OUT, fn))
 
 today = datetime.date.today().isoformat()
 urls = "".join(
